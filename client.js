@@ -997,8 +997,9 @@ window.__ModuleLoader__.load({
       }
 
       // ---- source one: the application's own status map ----
-      const uiSession = serviceOf(ctx, 'uiSession')
-      const sessionStatus = uiSession?.sessionStatus
+      // `uiSession.sessionStatus` is its own Cordis service since DSH
+      // 0.2.2-rc.2; the old nested property on `uiSession` no longer exists.
+      const sessionStatus = serviceOf(ctx, 'uiSession.sessionStatus')
       if (sessionStatus !== undefined && typeof sessionStatus.subscribe === 'function' && typeof sessionStatus.getSnapshot === 'function') {
         const previous = new Map()
         const sync = () => {
@@ -1148,7 +1149,7 @@ window.__ModuleLoader__.load({
       // `slots` and `locale` are hard dependencies: without them there is no
       // page and no copy. Every other service is optional and resolved through
       // `ctx.get`, so a composition without one degrades instead of failing.
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'uiSession.sessionStatus'],
     }
   },
 })

@@ -146,7 +146,7 @@ export const Config = z.object({
 })
 
 /** Required Host services: `webServer` carries the route, `connection` gates it. */
-export const inject = ['webServer', 'connection']
+export const inject = ['webServer', 'connection', 'connection.authentication']
 
 /**
  * Read one config member.
@@ -269,6 +269,7 @@ export function apply(ctx, config = {}) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${ROUTE}/sound`,
+        auth: 'anonymous',
         handler: (req, res) => {
           const refusal = admissionOf(ctx.connection, req)
           if (refusal !== null) {
@@ -316,6 +317,7 @@ export function apply(ctx, config = {}) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${ROUTE}/status`,
+        auth: 'anonymous',
         handler: (req, res) => {
           const refusal = admissionOf(ctx.connection, req)
           if (refusal !== null) {
@@ -336,6 +338,7 @@ export function apply(ctx, config = {}) {
       ctx.webServer.register({
         kind: 'exact',
         path: `${ROUTE}/notify`,
+        auth: 'anonymous',
         handler: async (req, res) => {
           const refusal = admissionOf(ctx.connection, req)
           if (refusal !== null) {

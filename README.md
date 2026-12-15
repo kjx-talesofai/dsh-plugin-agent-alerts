@@ -10,7 +10,7 @@ A desktop notification and a sound the moment the agent **finishes a turn**, **a
   <a href="https://github.com/kjx-talesofai/dsh-plugin-agent-alerts/releases"><img src="https://img.shields.io/github/v/release/kjx-talesofai/dsh-plugin-agent-alerts?label=release&style=flat-square&color=blue" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kjx-talesofai/dsh-plugin-agent-alerts?label=license&style=flat-square&color=green" alt="license"></a>
   <a href="https://github.com/kjx-talesofai/dsh-plugin-agent-alerts/actions/workflows/ci.yml"><img src="https://github.com/kjx-talesofai/dsh-plugin-agent-alerts/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
-  <img src="https://img.shields.io/badge/DSH-%E2%89%A5%200.2.0--rc.1-blueviolet?style=flat-square" alt="DSH >= 0.2.0-rc.1">
+  <img src="https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.2-blueviolet?style=flat-square" alt="DSH >= 0.3.0-rc.2">
 </p>
 
 > dsh-plugin-agent-alerts — agent 回复完、向你提问、或需要你批准工具时，弹出桌面通知并播放提示音
@@ -46,7 +46,7 @@ A desktop notification and a sound the moment the agent **finishes a turn**, **a
 
 **怎么装**（DSH「添加插件」里填，不需要 npm 账号）：
 
-`github:kjx-talesofai/dsh-plugin-agent-alerts#v0.3.4`
+`github:kjx-talesofai/dsh-plugin-agent-alerts#v0.4.0`
 
 装完**重启桌面端**（host 半边只在启动时加载）。
 
@@ -83,7 +83,7 @@ Use DSH's own **Add plugin** dialog. No npm account, no publishing.
 
 | Field | Value |
 |---|---|
-| GitHub | `github:kjx-talesofai/dsh-plugin-agent-alerts#v0.3.4` |
+| GitHub | `github:kjx-talesofai/dsh-plugin-agent-alerts#v0.4.0` |
 | Local directory | an absolute path, e.g. `/path/to/dsh-plugin-agent-alerts` |
 
 Restart the desktop app afterwards: the Host half is only loaded at startup. The browser half reloads with the page.
@@ -91,6 +91,10 @@ Restart the desktop app afterwards: the Host half is only loaded at startup. The
 > If **Add plugin** reports `connection to github.com timed out after 5000ms`, that is the manager's own connectivity preflight (a 5-second `git` check) rather than the download — the same tarball fetches in under a second, and a plain `https://codeload.github.com/...` GET succeeds while `git ls-remote` over HTTPS hangs. Retry it, or install the same spec with `pnpm add` in your profile directory.
 
 This plugin is **not published to npm**, and `npm install` is not the install path.
+
+**DSH version:** 0.4.0 targets the breaking DSH 0.3 plugin APIs and requires
+`^0.3.0-rc.2` through `engines.dsh`. DSH 0.2.x refuses this release with
+`incompatible-version`; install v0.3.4 there.
 
 ## Settings
 
@@ -129,13 +133,17 @@ Settings live in your profile's `cordis.patch.yml`, beside every other Harness p
 
 ## Compatibility
 
-Re-checked against **DSH 0.2.1-rc.2** on macOS (Apple Silicon), in a real profile: the browser half mounts, its settings page is seated on this plugin's row, and every contract below still resolves. The by-hand end-to-end pass (sound, notification, the test button) was on 0.2.0-rc.2 — [`docs/plan.md`](docs/plan.md) records what that measurement got wrong.
+Re-checked against **DSH 0.3.0-rc.2** in a real Web profile: the Host routes
+answer, the browser half mounts, its settings page still registers on
+this plugin's row, and every contract below still resolves. The by-hand
+end-to-end pass (sound, notification, the test button) was on 0.2.0-rc.2 —
+[`docs/plan.md`](docs/plan.md) records what that measurement got wrong.
 
 | Contract | Where it comes from |
 |---|---|
-| `ctx.uiSession.sessionStatus` — one observable map of `{ running, pendingInteraction, completionUnread }` | `dsh-client-ui-session` |
+| `uiSession.sessionStatus` (injected service; `ctx.uiSession.sessionStatus` was removed in 0.2.2-rc.2) — one observable map of `{ running, pendingInteraction, completionUnread }` | `dsh-client-ui-session-status` |
 | `ctx.configForms`, and the `plugins.row.config` seat keyed `<package>#<rowId>` | `dsh-client-ui-settings`, `dsh-client-ui-plugin-manager` |
-| A `webServer` route reachable from the `dsh-app://app` page, behind `connection.admit` | `dsh-host-webserver`, `dsh-api-remotes` |
+| A `webServer` route declared `auth: 'anonymous'` and self-gated by `connection.admit`, which needs `connection.authentication` injected in DSH 0.3 | `dsh-host-webserver`, `dsh-client-connection` |
 | `ctx.remote.$on('user-questions/request')` as a waterfall | `dsh-api-gateway` |
 
 The notification path is the fragile one, because the page cannot observe whether the operating system displayed anything: `Notification.permission` reports `granted` from Electron's own gate, not macOS's. That is why there are two transports and a test button.
