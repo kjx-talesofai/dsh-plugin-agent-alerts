@@ -146,7 +146,7 @@ export const Config = z.object({
 })
 
 /** Required Host services: `webServer` carries the route, `connection` gates it. */
-export const inject = ['webServer', 'connection', 'connection.authentication']
+export const inject = ['webServer', 'connection', 'connection:authentication']
 
 /**
  * Read one config member.

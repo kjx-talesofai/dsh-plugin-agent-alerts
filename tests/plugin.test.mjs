@@ -831,7 +831,7 @@ test('the Host half declares a settings schema and a route prefix', () => {
   assert.match(HOST_SOURCE, /function resolveSound\(kind, config\)/)
   assert.equal([...HOST_SOURCE.matchAll(/admissionOf\(ctx\.connection, req\)/g)].length, 3, 'every route is gated')
   // Spread: the array crosses a vm realm, so its prototype is not this one's.
-  assert.deepEqual([...host.inject], ['webServer', 'connection', 'connection.authentication'])
+  assert.deepEqual([...host.inject], ['webServer', 'connection', 'connection:authentication'])
 })
 
 test('the sound route serves the bundled bytes, and refuses an unadmitted caller', () => {
@@ -993,7 +993,7 @@ async function mount(options = {}) {
   const forms = configFormsStub(options.config ?? {}, options.refuseWrites !== true)
   const waterfall = new Map()
   const { ctx, record } = clientContext({
-    'uiSession.sessionStatus': status.service,
+    'uiSession:sessionStatus': status.service,
     sessions: sessionsStub(options.sessions ?? {}),
     configForms: forms.service,
     remote: { $on: (event, listener) => { waterfall.set(event, listener); return () => {} } },
@@ -1007,7 +1007,7 @@ async function mount(options = {}) {
 test('the browser half mounts, subscribes to both sources, and registers its page', async () => {
   const { env, status, record } = await mount({ sessions: { s1: { id: 's1', running: false, displayTitle: 'A session', origin: 'main' } } })
 
-  assert.deepEqual([...env.exports.inject], ['slots', 'locale', 'uiSession.sessionStatus'])
+  assert.deepEqual([...env.exports.inject], ['slots', 'locale', 'uiSession:sessionStatus'])
   assert.deepEqual(record.slotInjections, ['plugins.row.config'])
   assert.equal(record.registrations.length, 1)
   assert.equal(record.registrations[0].options.key, 'dsh-plugin-agent-alerts#agent-alerts')
